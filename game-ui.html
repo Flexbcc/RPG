@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARPG — Game UI</title>
+<style>
+:root {
+  --bg-0:#0b0b10;--bg-1:#0f0f18;--bg-2:#14141f;--bg-3:#1a1a28;--bg-4:#202030;--bg-5:#282840;
+  --border:#2a2a42;--border-hi:#3a3a5a;
+  --text-1:#e8e6f5;--text-2:#9b97c2;--text-3:#5c5882;
+  --accent-purple:#8b6cf7;--accent-blue:#5b9cf6;--accent-green:#4cc98a;
+  --accent-orange:#f0943a;--accent-gold:#d4a84b;--accent-red:#e05a5a;--accent-teal:#3ec9c9;
+  --rarity-normal:#c8c8c8;--rarity-magic:#8888ff;--rarity-rare:#ffff77;--rarity-unique:#af6025;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg-0);color:var(--text-1);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;line-height:1.5;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* TOPBAR */
+#topbar{height:44px;background:var(--bg-1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:6px;flex-shrink:0}
+.game-title{font-size:13px;font-weight:700;color:var(--accent-gold);letter-spacing:2px;text-transform:uppercase;margin-right:10px}
+.top-nav-btn{height:30px;padding:0 12px;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.top-nav-btn:hover{background:var(--bg-4);color:var(--text-1);border-color:var(--border-hi)}
+.top-nav-btn.active{background:var(--bg-5);color:var(--text-1);border-color:var(--accent-purple)}
+.spacer{flex:1}
+.char-topbar-info{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+.char-topbar-info .cname{color:var(--text-1);font-weight:700}
+.xp-mini{width:70px;height:4px;background:var(--bg-4);border-radius:2px;overflow:hidden}
+.xp-mini-fill{height:100%;background:var(--accent-purple);border-radius:2px;transition:width .3s}
+/* LAYOUT */
+#layout{flex:1;display:flex;overflow:hidden}
+/* LEFT */
+#left-panel{width:210px;background:var(--bg-1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.char-portrait-block{padding:14px;border-bottom:1px solid var(--border);text-align:center}
+.char-avatar{width:64px;height:64px;background:var(--bg-3);border:2px solid var(--border-hi);border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:26px}
+.char-name{font-size:14px;font-weight:700}
+.char-class{font-size:11px;color:var(--accent-purple);margin-top:2px}
+.char-level{font-size:10px;color:var(--text-3);margin-top:3px}
+.xp-bar-wrap{padding:8px 14px 10px}
+.xp-lbl{font-size:10px;color:var(--text-3);display:flex;justify-content:space-between;margin-bottom:3px}
+.xp-bar{height:5px;background:var(--bg-4);border-radius:3px;overflow:hidden}
+.xp-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-purple),var(--accent-blue));border-radius:3px;transition:width .3s}
+.res-bars{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.res-row{display:flex;flex-direction:column;gap:2px}
+.res-hdr{display:flex;justify-content:space-between;font-size:10px}
+.res-bar{height:7px;border-radius:4px;overflow:hidden;background:var(--bg-4)}
+.res-bar-fill{height:100%;border-radius:4px;transition:width .3s}
+.stats-block{padding:10px 14px}
+.block-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+.block-title .ti{font-size:10px;transition:transform .2s}
+.block-title.collapsed .ti{transform:rotate(-90deg)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.stat-item{background:var(--bg-3);border:1px solid var(--border);border-radius:6px;padding:6px 8px}
+.stat-name{font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-size:15px;font-weight:700;color:var(--text-1)}
+.stat-val.str{color:var(--accent-red)}.stat-val.dex{color:var(--accent-green)}.stat-val.int{color:var(--accent-blue)}.stat-val.vit{color:var(--accent-orange)}.stat-val.spt{color:var(--accent-purple)}
+/* MAIN */
+#main-area{flex:1;overflow-y:auto;background:var(--bg-0);padding:18px}
+.panel{display:none}.panel.active{display:block}
+.panel-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.panel-icon{font-size:20px}.panel-title{font-size:17px;font-weight:700}.panel-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+/* COLLAPSE */
+.cb{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;user-select:none;transition:background .15s}
+.ch:hover{background:var(--bg-3)}
+.ch-l{display:flex;align-items:center;gap:7px}
+.ch-icon{font-size:13px}.ch-title{font-size:13px;font-weight:600}
+.ch-badge{font-size:10px;padding:2px 7px;background:var(--bg-4);border-radius:10px;color:var(--text-3)}
+.ca{color:var(--text-3);font-size:10px;transition:transform .2s}.ca.open{transform:rotate(180deg)}
+.cbody{padding:0 14px 14px}
+/* EQUIPMENT */
+.equip-layout{display:grid;grid-template-columns:1fr 2fr 1fr;gap:10px;align-items:start}
+.equip-col{display:flex;flex-direction:column;gap:7px}
+.equip-center{display:flex;flex-direction:column;align-items:center;gap:8px}
+.equip-slot{background:var(--bg-3);border:1px dashed var(--border-hi);border-radius:8px;padding:8px;cursor:pointer;transition:all .15s;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+.equip-slot:hover{border-color:var(--accent-gold);background:var(--bg-4)}
+.equip-slot.filled{border-style:solid;border-color:var(--border)}
+.equip-slot.filled:hover{border-color:var(--accent-gold)}
+.slot-label{font-size:9px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px}
+.slot-icon{font-size:18px}
+.slot-item-name{font-size:10px;font-weight:600;text-align:center;line-height:1.2}
+.slot-item-sub{font-size:9px;color:var(--text-3);text-align:center}
+.slot-empty-icon{font-size:16px;opacity:.25}
+.slot-unequip-btn{position:absolute;top:3px;right:4px;font-size:9px;background:var(--bg-5);border:1px solid var(--border);border-radius:3px;color:var(--text-3);padding:1px 4px;cursor:pointer;display:none}
+.equip-slot.filled:hover .slot-unequip-btn{display:block}
+.slot-unequip-btn:hover{color:var(--accent-red);border-color:var(--accent-red)}
+.rarity-normal{color:var(--rarity-normal)}.rarity-magic{color:var(--rarity-magic)}.rarity-rare{color:var(--rarity-rare)}.rarity-unique{color:var(--rarity-unique)}
+.char-silhouette{width:100px;height:180px;background:var(--bg-3);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.4}
+/* INVENTORY */
+.inv-toolbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.filter-btn{padding:4px 9px;background:var(--bg-3);border:1px solid var(--border);border-radius:5px;font-size:11px;color:var(--text-2);cursor:pointer}
+.filter-btn:hover,.filter-btn.active{background:var(--bg-4);border-color:var(--accent-purple);color:var(--text-1)}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fill,56px);gap:4px}
+.inv-cell{width:56px;height:56px;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;gap:1px;transition:all .15s}
+.inv-cell:hover:not(.empty){border-color:var(--accent-gold);background:var(--bg-4);z-index:5}
+.inv-cell.empty{opacity:.2;cursor:default}
+.inv-cell .cell-icon{font-size:18px}
+.inv-cell .cell-name{font-size:8px;text-align:center;line-height:1.1;padding:0 2px}
+.inv-cell .cell-qty{position:absolute;bottom:2px;right:3px;font-size:9px;font-weight:700;color:var(--accent-gold)}
+.inv-cell.equipped-out{opacity:.5;border-color:var(--accent-blue);border-style:dashed}
+/* RESOURCES */
+.resource-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.resource-card{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.res-card-icon{font-size:22px;flex-shrink:0}
+.res-card-info{flex:1;min-width:0}
+.res-card-name{font-size:11px;font-weight:600}
+.res-card-tier{font-size:10px;color:var(--text-3)}
+.res-card-amt{font-size:17px;font-weight:700;color:var(--accent-gold)}
+/* WIKI */
+.wiki-search input{width:100%;padding:8px 12px;background:var(--bg-3);border:1px solid var(--border);border-radius:6px;color:var(--text-1);font-size:13px;outline:none;margin-bottom:12px}
+.wiki-search input:focus{border-color:var(--accent-purple)}
+.wiki-table{width:100%;border-collapse:collapse;font-size:12px}
+.wiki-table th{text-align:left;padding:7px 10px;color:var(--text-3);font-size:10px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg-2)}
+.wiki-table td{padding:7px 10px;border-bottom:1px solid var(--bg-3)}
+.wiki-table tr:hover td{background:var(--bg-3)}
+.recipe-grid{display:flex;flex-direction:column;gap:7px}
+.recipe-row{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.recipe-tag{padding:2px 7px;background:var(--bg-4);border-radius:4px;font-size:11px;color:var(--text-2)}
+.recipe-output{font-size:12px;font-weight:600}
+/* FORGE */
+.forge-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.forge-item-slot{background:var(--bg-3);border:2px dashed var(--border-hi);border-radius:10px;min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:14px;transition:all .15s}
+.forge-item-slot:hover{border-color:var(--accent-gold)}
+.forge-item-slot.has-item{border-style:solid;border-color:var(--accent-orange)}
+.forge-item-name{font-size:14px;font-weight:700}
+.forge-item-type{font-size:11px;color:var(--text-3);margin-bottom:6px}
+.forge-affixes{text-align:left;font-size:11px;color:var(--text-2);list-style:none}
+.forge-affixes li{margin-bottom:3px;padding-left:10px;position:relative}
+.forge-affixes li::before{content:'•';position:absolute;left:0;color:var(--accent-blue)}
+.ops-list{display:flex;flex-direction:column;gap:7px}
+.op-card{background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .15s}
+.op-card:hover:not(.disabled){border-color:var(--accent-orange);background:var(--bg-4)}
+.op-card.disabled{opacity:.4;cursor:not-allowed}
+.op-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.op-name{font-size:13px;font-weight:600}
+.op-cost{font-size:11px;color:var(--accent-gold)}
+.op-desc{font-size:11px;color:var(--text-2)}
+.op-btn{margin-top:7px;padding:5px 12px;background:var(--accent-orange);border:none;border-radius:5px;color:#000;font-size:11px;font-weight:700;cursor:pointer}
+.op-btn:hover{opacity:.85}
+.forge-log{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;max-height:110px;overflow-y:auto;font-size:11px;font-family:monospace;color:var(--text-2)}
+.log-line{margin-bottom:2px}
+.log-line.success{color:var(--accent-green)}.log-line.fail{color:var(--accent-red)}.log-line.info{color:var(--text-3)}
+/* TALENT TREE */
+#talent-canvas-wrap{position:relative;width:100%;overflow:auto;background:var(--bg-1);border:1px solid var(--border);border-radius:8px}
+#talent-canvas{display:block;cursor:grab}
+#talent-canvas:active{cursor:grabbing}
+.talent-info-panel{background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:14px;min-height:120px}
+.talent-pts{font-size:12px;color:var(--text-2);margin-bottom:10px}
+.talent-pts span{color:var(--accent-purple);font-weight:700;font-size:14px}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg-2);border:1px solid var(--border-hi);border-radius:10px;padding:18px;width:520px;max-height:70vh;overflow-y:auto}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between}
+.modal-close{cursor:pointer;color:var(--text-3);font-size:18px;line-height:1}
+.modal-close:hover{color:var(--text-1)}
+.modal-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-3);margin:10px 0 6px}
+.modal-item-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.modal-item-card{background:var(--bg-3);border:1px solid var(--border);border-radius:7px;padding:8px 10px;cursor:pointer;transition:all .15s;display:flex;gap:10px;align-items:center}
+.modal-item-card:hover{border-color:var(--accent-gold);background:var(--bg-4)}
+.modal-item-card .mic-icon{font-size:20px;flex-shrink:0}
+.modal-item-card .mic-info .mic-name{font-size:11px;font-weight:600}
+.modal-item-card .mic-info .mic-sub{font-size:10px;color:var(--text-3)}
+.modal-item-card .mic-info .mic-mods{font-size:10px;color:var(--accent-blue);margin-top:2px}
+/* TOOLTIP */
+#tooltip{position:fixed;display:none;background:var(--bg-1);border:1px solid var(--border-hi);border-radius:8px;padding:10px 12px;font-size:12px;max-width:220px;pointer-events:none;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#tooltip .tt-name{font-size:13px;font-weight:700;margin-bottom:3px}
+#tooltip .tt-type{font-size:10px;color:var(--text-3);margin-bottom:6px}
+#tooltip .tt-mod{font-size:11px;color:var(--accent-blue);margin-bottom:2px}
+#tooltip .tt-desc{font-size:11px;color:var(--text-2);margin-top:5px;border-top:1px solid var(--border);padding-top:5px}
+/* DERIVED TABLE */
+.derived-table{width:100%;font-size:11px;border-collapse:collapse}
+.derived-table td{padding:3px 0}
+.derived-table td:first-child{color:var(--text-3)}
+.derived-table td:last-child{text-align:right;font-weight:600;color:var(--text-1)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg-5);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span class="game-title">⚔ Dark Frontier</span>
+  <button class="top-nav-btn active" onclick="switchPanel('character')" id="btn-character"><span>🧙</span> Персонаж</button>
+  <button class="top-nav-btn" onclick="switchPanel('talents')" id="btn-talents"><span>🌳</span> Таланты</button>
+  <button class="top-nav-btn" onclick="switchPanel('equipment')" id="btn-equipment"><span>🛡</span> Экипировка</button>
+  <button class="top-nav-btn" onclick="switchPanel('inventory')" id="btn-inventory"><span>🎒</span> Инвентарь</button>
+  <button class="top-nav-btn" onclick="switchPanel('resources')" id="btn-resources"><span>💎</span> Ресурсы</button>
+  <button class="top-nav-btn" onclick="switchPanel('wiki')" id="btn-wiki"><span>📖</span> Вики</button>
+  <button class="top-nav-btn" onclick="switchPanel('forge')" id="btn-forge"><span>⚒</span> Кузница</button>
+  <div class="spacer"></div>
+  <div class="char-topbar-info">
+    <span class="cname" id="tb-name">Aldric</span>
+    <span id="tb-level">Ур. 12</span>
+    <div class="xp-mini"><div class="xp-mini-fill" style="width:64%"></div></div>
+  </div>
+</div>
+
+<div id="layout">
+<!-- LEFT PANEL -->
+<div id="left-panel">
+  <div class="char-portrait-block">
+    <div class="char-avatar">🧙</div>
+    <div class="char-name">Aldric</div>
+    <div class="char-class">Воин-Маг</div>
+    <div class="char-level" id="left-level">Уровень 12 · Act I</div>
+  </div>
+  <div class="xp-bar-wrap">
+    <div class="xp-lbl"><span>Опыт</span><span>6 400 / 10 000</span></div>
+    <div class="xp-bar"><div class="xp-bar-fill" style="width:64%"></div></div>
+  </div>
+  <div class="res-bars">
+    <div class="res-row">
+      <div class="res-hdr"><span style="color:var(--accent-red)">♥ Жизни</span><span id="hp-label" style="color:var(--text-2)">340/420</span></div>
+      <div class="res-bar"><div class="res-bar-fill" id="hp-bar" style="width:81%;background:var(--accent-red)"></div></div>
+    </div>
+    <div class="res-row">
+      <div class="res-hdr"><span style="color:var(--accent-blue)">✦ Мана</span><span id="mp-label" style="color:var(--text-2)">120/200</span></div>
+      <div class="res-bar"><div class="res-bar-fill" id="mp-bar" style="width:60%;background:var(--accent-blue)"></div></div>
+    </div>
+    <div class="res-row">
+      <div class="res-hdr"><span style="color:var(--accent-green)">◈ Стамина</span><span style="color:var(--text-2)">80/100</span></div>
+      <div class="res-bar"><div class="res-bar-fill" style="width:80%;background:var(--accent-green)"></div></div>
+    </div>
+  </div>
+  <!-- Primary attrs -->
+  <div class="stats-block">
+    <div class="block-title" onclick="toggleBlock(this)"><span>Атрибуты</span><span class="ti">▼</span></div>
+    <div class="block-content">
+      <div class="stat-grid">
+        <div class="stat-item"><div class="stat-name">STR</div><div class="stat-val str" id="st-str">42</div></div>
+        <div class="stat-item"><div class="stat-name">DEX</div><div class="stat-val dex" id="st-dex">28</div></div>
+        <div class="stat-item"><div class="stat-name">INT</div><div class="stat-val int" id="st-int">35</div></div>
+        <div class="stat-item"><div class="stat-name">VIT</div><div class="stat-val vit" id="st-vit">31</div></div>
+        <div class="stat-item" style="grid-column:span 2"><div class="stat-name">SPT</div><div class="stat-val spt" id="st-spt">19</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- Derived -->
+  <div class="stats-block" style="border-top:1px solid var(--border);padding-top:10px">
+    <div class="block-title collapsed" onclick="toggleBlock(this)"><span>Характеристики</span><span class="ti">▼</span></div>
+    <div class="block-content" style="display:none">
+      <table class="derived-table" id="derived-table">
+        <tr><td>Урон атаки</td><td id="d-dmg">—</td></tr>
+        <tr><td>Скорость атаки</td><td id="d-aps">—</td></tr>
+        <tr><td>Шанс крита</td><td id="d-crit">—</td></tr>
+        <tr><td>Множитель крита</td><td id="d-critm">—</td></tr>
+        <tr><td>Броня</td><td id="d-armor">—</td></tr>
+        <tr><td>Max HP</td><td id="d-hp">—</td></tr>
+        <tr><td>Max Mana</td><td id="d-mana">—</td></tr>
+        <tr><td style="color:var(--accent-red)">Fire resist</td><td id="d-fire" style="color:var(--accent-red)">—</td></tr>
+        <tr><td style="color:var(--accent-teal)">Cold resist</td><td id="d-cold" style="color:var(--accent-teal)">—</td></tr>
+        <tr><td style="color:var(--accent-blue)">Lightning res</td><td id="d-light" style="color:var(--accent-blue)">—</td></tr>
+        <tr><td style="color:var(--accent-purple)">Chaos resist</td><td id="d-chaos" style="color:var(--accent-purple)">—</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main-area">
+
+<!-- ═══ ПЕРСОНАЖ ═══ -->
+<div class="panel active" id="panel-character">
+  <div class="panel-header">
+    <span class="panel-icon">🧙</span>
+    <div><div class="panel-title">Персонаж</div><div class="panel-sub">Навыки и активные эффекты</div></div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)">
+      <div class="ch-l"><span class="ch-icon">⚡</span><span class="ch-title">Активные навыки</span><span class="ch-badge">4 слота</span></div>
+      <span class="ca open">▲</span>
+    </div>
+    <div class="cbody">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <div style="background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;cursor:pointer" data-tt='{"name":"Огненный шар","type":"Заклинание · Instant","mods":["+45% Fire Damage","AOE: 3 тайла","Мана: 28"],"desc":"Огненный шар, поджигающий врагов в области."}'>
+          <div style="font-size:22px;margin-bottom:3px">🔥</div>
+          <div style="font-size:11px;font-weight:600;color:var(--accent-red)">Огненный шар</div>
+          <div style="font-size:9px;color:var(--text-3);margin-top:2px">Ур. 8 · Мана: 28</div>
+        </div>
+        <div style="background:var(--bg-3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;cursor:pointer" data-tt='{"name":"Вихрь","type":"Атака · Channeled","mods":["+80% Physical Damage","AOE: вокруг","Стам: 12/тик"],"desc":"Непрерывное вращение с оружием."}'>
+          <div style="font-size:22px;margin-bottom:3px">🌪</div>
+          <div style="font-size:11px;font-weight:600">Вихрь</div>
+          <div style="font-size:9px;color:var(--text-3);margin-top:2px">Ур. 6 · Стам: 12/тик</div>
+        </div>
+        <div style="background:var(--bg-3);border:1px solid var(--accent-blue);border-radius:8px;padding:10px;text-align:center;cursor:pointer" data-tt='{"name":"Щит маны","type":"Аура · Toggle","mods":["+25% damage to Mana","Резерв: 35% Маны"],"desc":"Часть урона поглощается маной."}'>
+          <div style="font-size:22px;margin-bottom:3px">🔵</div>
+          <div style="font-size:11px;font-weight:600;color:var(--accent-blue)">Щит маны</div>
+          <div style="font-size:9px;color:var(--accent-green);margin-top:2px">● Активна</div>
+        </div>
+        <div style="background:var(--bg-3);border:1px dashed var(--border-hi);border-radius:8px;padding:10px;text-align:center;opacity:.4">
+          <div style="font-size:22px;margin-bottom:3px;opacity:.3">＋</div>
+          <div style="font-size:10px;color:var(--text-3)">Пустой слот</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)">
+      <div class="ch-l"><span class="ch-icon">🌀</span><span class="ch-title">Активные эффекты</span></div>
+      <span class="ca open">▲</span>
+    </div>
+    <div class="cbody">
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <div style="background:var(--bg-3);border:1px solid var(--accent-blue);border-left:3px solid var(--accent-blue);border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-size:12px;font-weight:600;color:var(--accent-blue)">🔵 Щит маны</div><div style="font-size:10px;color:var(--text-2)">Аура · 35% Маны зарезервировано</div></div>
+          <div style="font-size:10px;color:var(--text-3)">Аура</div>
+        </div>
+        <div style="background:var(--bg-3);border:1px solid var(--accent-orange);border-left:3px solid var(--accent-orange);border-radius:6px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center">
+          <div><div style="font-size:12px;font-weight:600;color:var(--accent-orange)">🔥 Горение</div><div style="font-size:10px;color:var(--text-2)">Дебафф · Стак 2/5 · 18 fire урона/тик</div></div>
+          <div style="background:var(--bg-4);border-radius:10px;padding:2px 7px;font-size:10px;color:var(--accent-orange)">4.2с</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ТАЛАНТЫ ═══ -->
+<div class="panel" id="panel-talents">
+  <div class="panel-header">
+    <span class="panel-icon">🌳</span>
+    <div><div class="panel-title">Дерево талантов</div><div class="panel-sub" id="talent-pts-hdr">Очки: 4 свободных · 8 потрачено</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:14px">
+    <div>
+      <div id="talent-canvas-wrap" style="height:420px">
+        <canvas id="talent-canvas" width="700" height="420"></canvas>
+      </div>
+      <div style="font-size:10px;color:var(--text-3);margin-top:6px;text-align:center">Клик — выбрать · ПКМ или кнопка — снять · Серый = заблокирован</div>
+    </div>
+    <div>
+      <div class="talent-info-panel" id="talent-info-panel">
+        <div style="color:var(--text-3);font-size:12px">Наведите на узел для информации</div>
+      </div>
+      <div style="margin-top:10px">
+        <div class="talent-pts">Свободных очков: <span id="talent-free-pts">4</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="active-talents-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ЭКИПИРОВКА ═══ -->
+<div class="panel" id="panel-equipment">
+  <div class="panel-header">
+    <span class="panel-icon">🛡</span>
+    <div><div class="panel-title">Экипировка</div><div class="panel-sub">Клик на слот — надеть из инвентаря; hover → снять</div></div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)">
+      <div class="ch-l"><span class="ch-icon">⚔</span><span class="ch-title">Снаряжение</span></div>
+      <span class="ca open">▲</span>
+    </div>
+    <div class="cbody">
+      <div class="equip-layout">
+        <div class="equip-col">
+          <div class="equip-slot" id="eslot-head" onclick="openEquipModal('head')" data-slot="head">
+            <div class="slot-label">Голова</div><div class="slot-empty-icon">⛑</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'head')">✕</button>
+          </div>
+          <div class="equip-slot" id="eslot-body" onclick="openEquipModal('body')" data-slot="body">
+            <div class="slot-label">Тело</div><div class="slot-empty-icon">🥋</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'body')">✕</button>
+          </div>
+          <div class="equip-slot" id="eslot-gloves" onclick="openEquipModal('gloves')" data-slot="gloves">
+            <div class="slot-label">Перчатки</div><div class="slot-empty-icon">🧤</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'gloves')">✕</button>
+          </div>
+          <div class="equip-slot" id="eslot-boots" onclick="openEquipModal('boots')" data-slot="boots">
+            <div class="slot-label">Ботинки</div><div class="slot-empty-icon">👢</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'boots')">✕</button>
+          </div>
+        </div>
+        <div class="equip-center">
+          <div class="char-silhouette">🧙</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%">
+            <div class="equip-slot" id="eslot-ring1" onclick="openEquipModal('ring1')" data-slot="ring1">
+              <div class="slot-label">Кольцо 1</div><div class="slot-empty-icon">💍</div>
+              <button class="slot-unequip-btn" onclick="unequipSlot(event,'ring1')">✕</button>
+            </div>
+            <div class="equip-slot" id="eslot-ring2" onclick="openEquipModal('ring2')" data-slot="ring2">
+              <div class="slot-label">Кольцо 2</div><div class="slot-empty-icon">💍</div>
+              <button class="slot-unequip-btn" onclick="unequipSlot(event,'ring2')">✕</button>
+            </div>
+          </div>
+          <div class="equip-slot" id="eslot-amulet" onclick="openEquipModal('amulet')" data-slot="amulet" style="width:100%">
+            <div class="slot-label">Амулет</div><div class="slot-empty-icon">📿</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'amulet')">✕</button>
+          </div>
+        </div>
+        <div class="equip-col">
+          <div class="equip-slot" id="eslot-weapon" onclick="openEquipModal('weapon')" data-slot="weapon">
+            <div class="slot-label">Оружие</div><div class="slot-empty-icon">⚔</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'weapon')">✕</button>
+          </div>
+          <div class="equip-slot" id="eslot-offhand" onclick="openEquipModal('offhand')" data-slot="offhand">
+            <div class="slot-label">Щит / Доп.</div><div class="slot-empty-icon">🛡</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'offhand')">✕</button>
+          </div>
+          <div class="equip-slot" id="eslot-belt" onclick="openEquipModal('belt')" data-slot="belt">
+            <div class="slot-label">Пояс</div><div class="slot-empty-icon">🔗</div>
+            <button class="slot-unequip-btn" onclick="unequipSlot(event,'belt')">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Bonuses summary -->
+  <div class="cb">
+    <div class="ch collapsed" onclick="toggleCollapse(this)">
+      <div class="ch-l"><span class="ch-icon">📊</span><span class="ch-title">Бонусы от снаряжения</span></div>
+      <span class="ca">▲</span>
+    </div>
+    <div class="cbody" style="display:none" id="equip-bonuses-block">
+      <div id="equip-bonuses" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ИНВЕНТАРЬ ═══ -->
+<div class="panel" id="panel-inventory">
+  <div class="panel-header">
+    <span class="panel-icon">🎒</span>
+    <div><div class="panel-title">Инвентарь</div><div class="panel-sub" id="inv-sub">48 ячеек</div></div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)">
+      <div class="ch-l"><span class="ch-icon">🗃</span><span class="ch-title">Предметы</span></div>
+      <span class="ca open">▲</span>
+    </div>
+    <div class="cbody">
+      <div class="inv-toolbar">
+        <button class="filter-btn active" onclick="filterInv(this,'all')">Все</button>
+        <button class="filter-btn" onclick="filterInv(this,'weapon')">Оружие</button>
+        <button class="filter-btn" onclick="filterInv(this,'armor')">Броня</button>
+        <button class="filter-btn" onclick="filterInv(this,'accessory')">Акс.</button>
+        <button class="filter-btn" onclick="filterInv(this,'consumable')">Расход.</button>
+      </div>
+      <div class="inv-grid" id="inv-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ РЕСУРСЫ ═══ -->
+<div class="panel" id="panel-resources">
+  <div class="panel-header"><span class="panel-icon">💎</span><div><div class="panel-title">Ресурсы</div></div></div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">💰</span><span class="ch-title">Валюта</span></div><span class="ca open">▲</span></div>
+    <div class="cbody"><div class="resource-grid" id="currency-grid"></div></div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">🧪</span><span class="ch-title">Материалы</span></div><span class="ca open">▲</span></div>
+    <div class="cbody"><div class="resource-grid" id="materials-grid"></div></div>
+  </div>
+</div>
+
+<!-- ═══ ВИКИ ═══ -->
+<div class="panel" id="panel-wiki">
+  <div class="panel-header"><span class="panel-icon">📖</span><div><div class="panel-title">Вики</div></div></div>
+  <div class="wiki-search"><input type="text" placeholder="Поиск…" oninput="filterWiki(this.value)"></div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">💠</span><span class="ch-title">Материалы и ресурсы</span></div><span class="ca open">▲</span></div>
+    <div class="cbody" style="padding:0">
+      <table class="wiki-table"><thead><tr><th>Название</th><th>Тип</th><th>Tier</th><th>Источник</th><th>Применение</th></tr></thead>
+      <tbody id="wiki-tbody"></tbody></table>
+    </div>
+  </div>
+  <div class="cb">
+    <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">📋</span><span class="ch-title">Рецепты конвертации</span></div><span class="ca open">▲</span></div>
+    <div class="cbody"><div class="recipe-grid" id="recipe-grid"></div></div>
+  </div>
+</div>
+
+<!-- ═══ КУЗНИЦА ═══ -->
+<div class="panel" id="panel-forge">
+  <div class="panel-header"><span class="panel-icon">⚒</span><div><div class="panel-title">Кузница</div><div class="panel-sub">Крафт и улучшение предметов</div></div></div>
+  <div class="forge-layout">
+    <div>
+      <div class="cb" style="margin-bottom:0">
+        <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">🗡</span><span class="ch-title">Предмет</span></div><span class="ca open">▲</span></div>
+        <div class="cbody">
+          <div class="forge-item-slot" id="forge-slot" onclick="openForgeModal()">
+            <div id="forge-item-display">
+              <div style="font-size:28px;opacity:.3;margin-bottom:8px;text-align:center">🗡</div>
+              <div style="font-size:11px;color:var(--text-3);text-align:center">Выберите предмет из инвентаря<br>или снятый со снаряжения</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:11px;color:var(--text-3)">
+            <span id="forge-slot-info"></span>
+            <a href="#" onclick="clearForgeSlot();return false" style="color:var(--accent-red)" id="forge-clear-btn" hidden>Убрать</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cb" style="margin-bottom:0">
+        <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">⚗</span><span class="ch-title">Операции</span></div><span class="ca open">▲</span></div>
+        <div class="cbody">
+          <div class="ops-list" id="ops-list">
+            <div style="font-size:11px;color:var(--text-3)">Сначала выберите предмет.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="grid-column:1/-1">
+      <div class="cb" style="margin-bottom:0">
+        <div class="ch" onclick="toggleCollapse(this)"><div class="ch-l"><span class="ch-icon">📜</span><span class="ch-title">Журнал</span></div><span class="ca open">▲</span></div>
+        <div class="cbody" style="padding-bottom:8px">
+          <div class="forge-log" id="forge-log"><div class="log-line info">— Журнал крафта —</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main-area -->
+</div><!-- /layout -->
+
+<!-- EQUIP MODAL -->
+<div class="modal-overlay" id="equip-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="equip-modal-title">Выберите предмет</span>
+      <span class="modal-close" onclick="closeModal('equip-modal')">✕</span>
+    </div>
+    <div id="equip-modal-body"></div>
+  </div>
+</div>
+
+<!-- FORGE MODAL -->
+<div class="modal-overlay" id="forge-modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Выбрать предмет для кузницы</span>
+      <span class="modal-close" onclick="closeModal('forge-modal')">✕</span>
+    </div>
+    <div id="forge-modal-body"></div>
+  </div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip">
+  <div class="tt-name" id="tt-name"></div>
+  <div class="tt-type" id="tt-type"></div>
+  <div id="tt-mods"></div>
+  <div class="tt-desc" id="tt-desc"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+// Base character stats (no gear, no talents)
+const BASE_CHAR = { str:32, dex:22, int:28, vit:25, spt:14 };
+
+// Slot → accepted item types
+const SLOT_TYPES = {
+  head:['armor'], body:['armor'], gloves:['armor'], boots:['armor'],
+  weapon:['weapon'], offhand:['weapon','armor'],
+  ring1:['accessory'], ring2:['accessory'], amulet:['accessory'], belt:['accessory']
+};
+const SLOT_ICONS = { head:'⛑', body:'🥋', gloves:'🧤', boots:'👢', weapon:'⚔', offhand:'🛡', ring1:'💍', ring2:'💍', amulet:'📿', belt:'🔗' };
+
+// Currently equipped: slot→itemId or null
+const equipped = { head:null, body:null, gloves:null, boots:null, weapon:null, offhand:null, ring1:null, ring2:null, amulet:null, belt:null };
+
+// Inventory items
+const ITEMS = [
+  { id:'sword1', icon:'⚔', name:'Длинный меч стражника', rarity:'magic', type:'weapon', slot:'weapon',
+    mods:[{stat:'dmg_flat',val:42},{stat:'aps',val:0.18},{stat:'crit',val:0.02}],
+    labels:['+42 Physical Damage','+18% Attack Speed','+2% Crit Chance'],
+    desc:'Стандартный меч стражи.' },
+  { id:'bow1', icon:'🏹', name:'Короткий лук', rarity:'normal', type:'weapon', slot:'offhand',
+    mods:[{stat:'dmg_flat',val:22}], labels:['+22 Physical Damage'], desc:'' },
+  { id:'shield1', icon:'🛡', name:'Деревянный щит', rarity:'normal', type:'armor', slot:'offhand',
+    mods:[{stat:'armor',val:30}], labels:['+30 Armor'], desc:'' },
+  { id:'helmet1', icon:'⛑', name:'Корона бурь', rarity:'rare', type:'armor', slot:'head',
+    mods:[{stat:'mana_flat',val:45},{stat:'crit',val:0.05}],
+    labels:['+45 Max Mana','+5% Crit Chance'], desc:'Шлем с молниевыми рунами.' },
+  { id:'body1', icon:'🥋', name:'Кольчуга стражника', rarity:'magic', type:'armor', slot:'body',
+    mods:[{stat:'armor',val:120},{stat:'hp_flat',val:15}],
+    labels:['+120 Armor','+15 Max Life'], desc:'' },
+  { id:'ring1i', icon:'💍', name:'Кольцо молнии', rarity:'magic', type:'accessory', slot:['ring1','ring2'],
+    mods:[{stat:'mana_flat',val:12}], labels:['+12 Max Mana'], desc:'' },
+  { id:'amulet1', icon:'📿', name:'Амулет воина', rarity:'rare', type:'accessory', slot:'amulet',
+    mods:[{stat:'str_flat',val:10},{stat:'armor',val:20}],
+    labels:['+10 STR','+20 Armor'], desc:'Амулет ветеранов.' },
+  { id:'unique_sword', icon:'⚔', name:'Клинок Рассвета', rarity:'unique', type:'weapon', slot:'weapon',
+    mods:[{stat:'dmg_flat',val:200},{stat:'aps',val:0.10},{stat:'fire_res',val:0.15}],
+    labels:['+200 Physical Damage','+10% Attack Speed','+15% Fire Resist'], desc:'Легендарный клинок.' },
+  { id:'potion1', icon:'🧪', name:'Зелье жизни', rarity:'normal', type:'consumable', slot:null, qty:3, mods:[], labels:['Восстанавливает 80 HP'], desc:'' },
+  { id:'potion2', icon:'💧', name:'Зелье маны', rarity:'normal', type:'consumable', slot:null, qty:2, mods:[], labels:['Восстанавливает 60 Mana'], desc:'' },
+  { id:'scroll1', icon:'📜', name:'Свиток Augment', rarity:'normal', type:'consumable', slot:null, qty:5, mods:[], labels:['Добавляет аффикс предмету'], desc:'' },
+  { id:'boots1', icon:'👢', name:'Сапоги скитальца', rarity:'magic', type:'armor', slot:'boots',
+    mods:[{stat:'dex_flat',val:8}], labels:['+8 DEX'], desc:'' },
+  { id:'gloves1', icon:'🧤', name:'Перчатки бойца', rarity:'normal', type:'armor', slot:'gloves',
+    mods:[{stat:'armor',val:25},{stat:'str_flat',val:5}], labels:['+25 Armor','+5 STR'], desc:'' },
+  { id:'belt1', icon:'🔗', name:'Кожаный пояс', rarity:'normal', type:'armor', slot:'belt',
+    mods:[{stat:'hp_flat',val:20}], labels:['+20 Max Life'], desc:'' },
+];
+function getItem(id){ return ITEMS.find(i=>i.id===id); }
+
+// ── TALENT TREE ──────────────────────────────────
+// Nodes: id, label, x, y, requires[], mods[]
+const TALENT_NODES = [
+  // Center root
+  { id:'root', label:'Воин', x:350, y:210, requires:[], always:true,
+    mods:[{stat:'str_flat',val:5},{stat:'hp_flat',val:30}], desc:'Корневой узел. Всегда активен.' },
+  // STR branch
+  { id:'str1', label:'Сила\n+5', x:180, y:120, requires:['root'], mods:[{stat:'str_flat',val:5}], desc:'+5 STR' },
+  { id:'str2', label:'Сила\n+10', x:80, y:60, requires:['str1'], mods:[{stat:'str_flat',val:10}], desc:'+10 STR' },
+  { id:'warrior', label:'Ярость\nвоина', x:80, y:160, requires:['str1'], mods:[{stat:'dmg_flat',val:20},{stat:'armor',val:30}], desc:'+20 урон, +30 броня' },
+  // VIT branch
+  { id:'vit1', label:'Живучесть\n+8', x:180, y:300, requires:['root'], mods:[{stat:'vit_flat',val:8}], desc:'+8 VIT' },
+  { id:'vit2', label:'Живучесть\n+15', x:80, y:350, requires:['vit1'], mods:[{stat:'vit_flat',val:15},{stat:'hp_flat',val:50}], desc:'+15 VIT, +50 HP' },
+  { id:'regen', label:'Регенерация', x:180, y:390, requires:['vit1'], mods:[{stat:'hp_regen',val:5}], desc:'+5 HP/сек' },
+  // INT branch
+  { id:'int1', label:'Интеллект\n+6', x:520, y:120, requires:['root'], mods:[{stat:'int_flat',val:6}], desc:'+6 INT' },
+  { id:'int2', label:'Интеллект\n+12', x:620, y:60, requires:['int1'], mods:[{stat:'int_flat',val:12}], desc:'+12 INT' },
+  { id:'mage', label:'Стеклянная\nпушка', x:620, y:160, requires:['int1'], mods:[{stat:'spell_dmg',val:0.40},{stat:'hp_flat',val:-40}], desc:'+40% Spell Damage, -40 HP' },
+  // DEX branch
+  { id:'dex1', label:'Ловкость\n+6', x:520, y:300, requires:['root'], mods:[{stat:'dex_flat',val:6}], desc:'+6 DEX' },
+  { id:'crit_node', label:'Крит\n+8%', x:620, y:350, requires:['dex1'], mods:[{stat:'crit',val:0.08}], desc:'+8% Crit Chance' },
+  { id:'speed', label:'Скорость\nатаки', x:520, y:390, requires:['dex1'], mods:[{stat:'aps',val:0.15}], desc:'+15% Attack Speed' },
+  // SPT / hybrid
+  { id:'spt1', label:'Дух\n+5', x:350, y:80, requires:['root'], mods:[{stat:'spt_flat',val:5},{stat:'mana_flat',val:20}], desc:'+5 SPT, +20 Mana' },
+  { id:'mana_shield', label:'Щит\nдуши', x:350, y:30, requires:['spt1'], mods:[{stat:'mana_flat',val:40}], desc:'+40 Max Mana' },
+];
+
+// Which talents are active
+const talentActive = {};
+TALENT_NODES.forEach(n => { talentActive[n.id] = !!n.always; });
+// Start with a few already bought
+['str1','vit1','int1','dex1'].forEach(id => { talentActive[id]=true; });
+let talentPointsTotal = 12; // spent so far (root+4 above + root=always)
+let talentPointsFree = 4;
+
+// ── CURRENCIES / MATERIALS ────────────────────────
+const CURRENCIES = [
+  {icon:'🔸',name:'Shard',tier:'T1',amount:1240},{icon:'🔷',name:'Fragment',tier:'T2',amount:87},
+  {icon:'🔵',name:'Stone',tier:'T3',amount:23},{icon:'💎',name:'Crystal',tier:'T4',amount:4},
+  {icon:'🟡',name:'Orb',tier:'T5',amount:0},
+];
+const MATERIALS = [
+  {icon:'🪨',name:'Железная руда',tier:'T1',amount:44},{icon:'🔩',name:'Стальной слиток',tier:'T2',amount:12},
+  {icon:'🔮',name:'Маг. кристалл',tier:'T3',amount:6},{icon:'🌿',name:'Трава-целитель',tier:'T1',amount:31},
+  {icon:'🔥',name:'Огненная эссенция',tier:'T2',amount:5},
+];
+const WIKI_MATS = [
+  {icon:'🔸',name:'Shard',type:'Валюта',tier:'T1',source:'Монстры',use:'→ Fragment'},
+  {icon:'🔷',name:'Fragment',type:'Валюта',tier:'T2',source:'Монстры, волны',use:'Transmutation'},
+  {icon:'🔵',name:'Stone',type:'Валюта',tier:'T3',source:'Элиты, боссы',use:'Alteration, Augment'},
+  {icon:'💎',name:'Crystal',type:'Валюта',tier:'T4',source:'Боссы актов',use:'Alchemy, Chaos'},
+  {icon:'🟡',name:'Orb',type:'Валюта',tier:'T5',source:'Только боссы актов',use:'Divine, Exalt'},
+  {icon:'🪨',name:'Железная руда',type:'Материал',tier:'T1',source:'Шахты',use:'Крафт оружия'},
+  {icon:'🔩',name:'Стальной слиток',type:'Материал',tier:'T2',source:'Руда ×3',use:'Редкое оружие'},
+  {icon:'🔮',name:'Маг. кристалл',type:'Материал',tier:'T3',source:'Маг. монстры',use:'Усиление'},
+  {icon:'🌿',name:'Трава-целитель',type:'Материал',tier:'T1',source:'Поля',use:'Зелья жизни'},
+  {icon:'🔥',name:'Огненная эссенция',type:'Материал',tier:'T2',source:'Элементали',use:'Fire аффиксы'},
+];
+const RECIPES = [
+  {inputs:['Shard ×10'],output:'Fragment ×1',note:'Конвертация вверх'},
+  {inputs:['Fragment ×5'],output:'Stone ×1',note:'Конвертация вверх'},
+  {inputs:['Stone ×5'],output:'Crystal ×1',note:'Конвертация вверх'},
+  {inputs:['Crystal ×3'],output:'Orb ×1',note:'Конвертация вверх'},
+  {inputs:['Железная руда ×3','Stone ×1'],output:'Стальной слиток ×1',note:'Кузница'},
+  {inputs:['Трава ×3'],output:'Зелье жизни ×1',note:'Алхимия'},
+];
+
+// ═══════════════════════════════════════════════
+// STAT CALCULATION ENGINE
+// ═══════════════════════════════════════════════
+function calcStats() {
+  // Gather all mods from equipped items
+  const itemMods = {};
+  Object.values(equipped).forEach(id => {
+    if (!id) return;
+    const item = getItem(id);
+    if (!item) return;
+    item.mods.forEach(m => { itemMods[m.stat] = (itemMods[m.stat]||0) + m.val; });
+  });
+
+  // Gather all mods from active talents
+  const talentMods = {};
+  TALENT_NODES.forEach(n => {
+    if (!talentActive[n.id]) return;
+    n.mods.forEach(m => { talentMods[m.stat] = (talentMods[m.stat]||0) + m.val; });
+  });
+
+  // Primary attrs = BASE_CHAR + equipment + talents
+  const str = BASE_CHAR.str + (itemMods.str_flat||0) + (talentMods.str_flat||0);
+  const dex = BASE_CHAR.dex + (itemMods.dex_flat||0) + (talentMods.dex_flat||0);
+  const int_ = BASE_CHAR.int + (itemMods.int_flat||0) + (talentMods.int_flat||0);
+  const vit = BASE_CHAR.vit + (itemMods.vit_flat||0) + (talentMods.vit_flat||0);
+  const spt = BASE_CHAR.spt + (itemMods.spt_flat||0) + (talentMods.spt_flat||0);
+
+  // Derived (BASE→ADD→INCREASED→MORE→FINAL pipeline)
+  // BASE values
+  const base_dmg = 10 + str * 2;
+  const base_aps = 1.0;
+  const base_crit = 0.05;
+  const base_critm = 1.5;
+  const base_armor = str * 3;
+  const base_hp = 100 + vit * 10;
+  const base_mana = 50 + int_ * 5 + spt * 3;
+
+  // ADD
+  const add_dmg = (itemMods.dmg_flat||0) + (talentMods.dmg_flat||0);
+  const add_armor = (itemMods.armor||0) + (talentMods.armor||0);
+  const add_hp = (itemMods.hp_flat||0) + (talentMods.hp_flat||0);
+  const add_mana = (itemMods.mana_flat||0) + (talentMods.mana_flat||0);
+
+  // INCREASED (% additive pool)
+  const inc_aps = (itemMods.aps||0) + (talentMods.aps||0);
+  const inc_spell = (talentMods.spell_dmg||0);
+
+  // Crit (ADD for simplicity)
+  const crit_bonus = (itemMods.crit||0) + (talentMods.crit||0);
+
+  // Resistances
+  const fire_res = Math.min(75, Math.round(((itemMods.fire_res||0)+(talentMods.fire_res||0))*100));
+  const cold_res = Math.min(75, Math.round(((itemMods.cold_res||0)+(talentMods.cold_res||0))*100));
+  const light_res = Math.min(75, Math.round(((itemMods.light_res||0)+(talentMods.light_res||0))*100));
+  const chaos_res = Math.min(75, Math.round(((itemMods.chaos_res||0)+(talentMods.chaos_res||0))*100));
+
+  // Final values
+  const final_hp = Math.max(1, base_hp + add_hp);
+  const final_mana = Math.max(0, base_mana + add_mana);
+  const final_armor = base_armor + add_armor;
+  const dmg_min = Math.round(base_dmg + add_dmg * 0.8);
+  const dmg_max = Math.round(base_dmg + add_dmg * 1.2);
+  const final_aps = +(base_aps * (1 + inc_aps)).toFixed(2);
+  const final_crit = Math.min(95, Math.round((base_crit + crit_bonus)*100));
+  const final_critm = +(base_critm).toFixed(2);
+
+  return { str, dex, int:int_, vit, spt,
+    hp:final_hp, mana:final_mana, armor:final_armor,
+    dmg_min, dmg_max, aps:final_aps,
+    crit:final_crit, critm:final_critm,
+    fire_res, cold_res, light_res, chaos_res };
+}
+
+function updateUI() {
+  const s = calcStats();
+  // Primary
+  document.getElementById('st-str').textContent = s.str;
+  document.getElementById('st-dex').textContent = s.dex;
+  document.getElementById('st-int').textContent = s.int;
+  document.getElementById('st-vit').textContent = s.vit;
+  document.getElementById('st-spt').textContent = s.spt;
+  // Derived
+  document.getElementById('d-dmg').textContent = s.dmg_min+'–'+s.dmg_max;
+  document.getElementById('d-aps').textContent = s.aps+'/с';
+  document.getElementById('d-crit').textContent = s.crit+'%';
+  document.getElementById('d-critm').textContent = '×'+s.critm;
+  document.getElementById('d-armor').textContent = s.armor;
+  document.getElementById('d-hp').textContent = s.hp;
+  document.getElementById('d-mana').textContent = s.mana;
+  document.getElementById('d-fire').textContent = s.fire_res+'%';
+  document.getElementById('d-cold').textContent = s.cold_res+'%';
+  document.getElementById('d-light').textContent = s.light_res+'%';
+  document.getElementById('d-chaos').textContent = s.chaos_res+'%';
+  // HP/Mana bars
+  document.getElementById('hp-label').textContent = '340/'+s.hp;
+  document.getElementById('mp-label').textContent = '120/'+s.mana;
+  document.getElementById('hp-bar').style.width = Math.min(100,Math.round(340/s.hp*100))+'%';
+  document.getElementById('mp-bar').style.width = Math.min(100,Math.round(120/s.mana*100))+'%';
+  // Equip bonuses block
+  renderEquipBonuses();
+  // Inventory (re-mark equipped cells)
+  renderInventory(currentFilter);
+}
+
+// ═══════════════════════════════════════════════
+// EQUIPMENT
+// ═══════════════════════════════════════════════
+function renderEquipSlot(slotId) {
+  const el = document.getElementById('eslot-'+slotId);
+  if (!el) return;
+  const itemId = equipped[slotId];
+  if (!itemId) {
+    el.classList.remove('filled');
+    const rarity_classes = ['rarity-normal','rarity-magic','rarity-rare','rarity-unique'];
+    el.innerHTML = `<div class="slot-label">${slotLabelText(slotId)}</div>
+      <div class="slot-empty-icon">${SLOT_ICONS[slotId]}</div>
+      <button class="slot-unequip-btn" onclick="unequipSlot(event,'${slotId}')">✕</button>`;
+  } else {
+    const item = getItem(itemId);
+    el.classList.add('filled');
+    el.innerHTML = `<div class="slot-label">${slotLabelText(slotId)}</div>
+      <div class="slot-icon">${item.icon}</div>
+      <div class="slot-item-name rarity-${item.rarity}">${item.name}</div>
+      <div class="slot-item-sub">${item.rarity}</div>
+      <button class="slot-unequip-btn" onclick="unequipSlot(event,'${slotId}')">✕</button>`;
+  }
+}
+function slotLabelText(s){ return {head:'Голова',body:'Тело',gloves:'Перчатки',boots:'Ботинки',weapon:'Оружие',offhand:'Щит / Доп.',ring1:'Кольцо 1',ring2:'Кольцо 2',amulet:'Амулет',belt:'Пояс'}[s]; }
+
+function openEquipModal(slotId) {
+  // Don't bubble to unequip btn
+  const types = SLOT_TYPES[slotId];
+  document.getElementById('equip-modal-title').textContent = 'Надеть в слот: '+slotLabelText(slotId);
+  const body = document.getElementById('equip-modal-body');
+  const candidates = ITEMS.filter(it => {
+    if (!types.includes(it.type)) return false;
+    if (it.type === 'consumable') return false;
+    // slot compatibility
+    if (it.slot == null) return false;
+    const slots = Array.isArray(it.slot) ? it.slot : [it.slot];
+    if (slotId==='offhand') return slots.some(s=>s==='offhand')||it.type==='armor'||it.type==='weapon';
+    return slots.includes(slotId) || it.type === types[0];
+  });
+  if (!candidates.length) { body.innerHTML='<div style="color:var(--text-3);font-size:12px">Нет подходящих предметов в инвентаре.</div>'; }
+  else {
+    body.innerHTML = '<div class="modal-item-list">'+candidates.map(it=>`
+      <div class="modal-item-card" onclick="equipItem('${slotId}','${it.id}')">
+        <div class="mic-icon">${it.icon}</div>
+        <div class="mic-info">
+          <div class="mic-name rarity-${it.rarity}">${it.name}</div>
+          <div class="mic-sub">${it.type} · ${it.rarity}</div>
+          <div class="mic-mods">${it.labels.slice(0,2).join(' · ')}</div>
+        </div>
+        ${Object.values(equipped).includes(it.id)?'<span style="font-size:9px;color:var(--accent-blue);margin-left:auto">надет</span>':''}
+      </div>`).join('')+'</div>';
+  }
+  document.getElementById('equip-modal').classList.add('open');
+  window._equipTarget = slotId;
+}
+
+function equipItem(slotId, itemId) {
+  // If already equipped somewhere else, unequip from there
+  Object.keys(equipped).forEach(s => { if (equipped[s]===itemId && s!==slotId) equipped[s]=null; });
+  equipped[slotId] = itemId;
+  Object.keys(equipped).forEach(s => renderEquipSlot(s));
+  closeModal('equip-modal');
+  updateUI();
+}
+
+function unequipSlot(e, slotId) {
+  e.stopPropagation();
+  equipped[slotId] = null;
+  renderEquipSlot(slotId);
+  updateUI();
+}
+
+function renderEquipBonuses() {
+  const mods = {};
+  Object.values(equipped).forEach(id => {
+    if (!id) return;
+    getItem(id).mods.forEach(m => { mods[m.stat]=(mods[m.stat]||0)+m.val; });
+  });
+  const statNames = {dmg_flat:'Урон (ADD)',aps:'Скорость атаки',crit:'Шанс крита',armor:'Броня (ADD)',hp_flat:'HP (ADD)',mana_flat:'Mana (ADD)',str_flat:'STR (ADD)',dex_flat:'DEX (ADD)',int_flat:'INT (ADD)',vit_flat:'VIT (ADD)',fire_res:'Fire Resist',spell_dmg:'Spell Dmg'};
+  const entries = Object.entries(mods).filter(([,v])=>v!==0);
+  document.getElementById('equip-bonuses').innerHTML = entries.length
+    ? entries.map(([k,v])=>`<div><span style="color:var(--text-3)">${statNames[k]||k}:</span> <span style="color:var(--accent-blue)">${v>0?'+':''}${(v*100)%100!==0 ? Math.round(v*100)+'%' : v}</span></div>`).join('')
+    : '<div style="color:var(--text-3);font-size:11px">Нет надетых предметов.</div>';
+}
+
+// ═══════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════
+let currentFilter = 'all';
+function renderInventory(filter) {
+  currentFilter = filter;
+  const grid = document.getElementById('inv-grid');
+  const items = ITEMS.filter(i => filter==='all' || i.type===filter);
+  const equippedIds = new Set(Object.values(equipped).filter(Boolean));
+  const totalCells = 48;
+  let html = items.map(item => {
+    const isOut = equippedIds.has(item.id);
+    const tt = JSON.stringify({name:item.name,type:item.type+' · '+item.rarity,mods:item.labels,desc:item.desc});
+    return `<div class="inv-cell rarity-${item.rarity}${isOut?' equipped-out':''}" data-tt='${tt}'>
+      <div class="cell-icon">${item.icon}</div>
+      <div class="cell-name">${item.name.split(' ').slice(0,2).join('\n')}</div>
+      ${item.qty?`<div class="cell-qty">${item.qty}</div>`:''}
+      ${isOut?'<div style="position:absolute;top:2px;left:3px;font-size:8px;color:var(--accent-blue)">↑</div>':''}
+    </div>`;
+  }).join('');
+  const empty = filter==='all' ? totalCells-items.length : 0;
+  for(let i=0;i<empty;i++) html+=`<div class="inv-cell empty"></div>`;
+  grid.innerHTML = html;
+  document.getElementById('inv-sub').textContent = `${items.length} предметов · ${equippedIds.size} надеты`;
+  setupTooltips();
+}
+function filterInv(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory(filter);
+}
+
+// ═══════════════════════════════════════════════
+// TALENT TREE
+// ═══════════════════════════════════════════════
+const TN = {};
+TALENT_NODES.forEach(n=>TN[n.id]=n);
+
+function canUnlock(id) {
+  const n = TN[id];
+  if (talentActive[id]) return false;
+  if (talentPointsFree <= 0) return false;
+  return n.requires.length===0 || n.requires.some(r=>talentActive[r]);
+}
+function canRevoke(id) {
+  const n = TN[id];
+  if (!talentActive[id] || n.always) return false;
+  // Check no active child depends solely on this
+  const children = TALENT_NODES.filter(c=>c.requires.includes(id)&&talentActive[c.id]);
+  for (const child of children) {
+    const otherParents = child.requires.filter(r=>r!==id&&talentActive[r]);
+    if (otherParents.length===0) return false; // child would be orphaned
+  }
+  return true;
+}
+function toggleTalent(id) {
+  if (talentActive[id]) {
+    if (!canRevoke(id)) return false;
+    talentActive[id]=false; talentPointsFree++;
+  } else {
+    if (!canUnlock(id)) return false;
+    talentActive[id]=true; talentPointsFree--;
+  }
+  updateUI();
+  drawTalentTree();
+  updateTalentSidebar(id);
+  document.getElementById('talent-free-pts').textContent = talentPointsFree;
+  document.getElementById('talent-pts-hdr').textContent = `Очки: ${talentPointsFree} свободных · ${TALENT_NODES.filter(n=>talentActive[n.id]&&!n.always).length} потрачено`;
+  return true;
+}
+
+let hoveredNode = null;
+function drawTalentTree() {
+  const canvas = document.getElementById('talent-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Draw edges
+  TALENT_NODES.forEach(n => {
+    n.requires.forEach(rid => {
+      const parent = TN[rid];
+      const active = talentActive[n.id] && talentActive[rid];
+      const reachable = talentActive[rid];
+      ctx.beginPath();
+      ctx.moveTo(parent.x, parent.y);
+      ctx.lineTo(n.x, n.y);
+      ctx.strokeStyle = active ? '#8b6cf7' : reachable ? '#3a3a5a' : '#1e1e30';
+      ctx.lineWidth = active ? 2 : 1;
+      ctx.stroke();
+    });
+  });
+
+  // Draw nodes
+  TALENT_NODES.forEach(n => {
+    const active = talentActive[n.id];
+    const unlockable = canUnlock(n.id);
+    const revokable = canRevoke(n.id);
+    const isHovered = hoveredNode===n.id;
+    const r = n.always ? 22 : 18;
+
+    // Outer glow
+    if (active || isHovered) {
+      ctx.beginPath(); ctx.arc(n.x,n.y,r+4,0,Math.PI*2);
+      ctx.fillStyle = active ? 'rgba(139,108,247,.25)' : 'rgba(212,168,75,.2)'; ctx.fill();
+    }
+
+    // Node circle
+    ctx.beginPath(); ctx.arc(n.x,n.y,r,0,Math.PI*2);
+    ctx.fillStyle = active ? '#1e1830' : unlockable ? '#1a1a28' : '#0f0f18';
+    ctx.fill();
+    ctx.strokeStyle = active ? '#8b6cf7' : unlockable ? '#d4a84b' : '#2a2a42';
+    ctx.lineWidth = active ? 2.5 : 1.5;
+    ctx.stroke();
+
+    // Label
+    const lines = n.label.split('\n');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle = active ? '#e8e6f5' : unlockable ? '#d4a84b' : '#5c5882';
+    ctx.font = `${n.always?'700 ':''}${lines.length>1?'9px':'10px'} system-ui,sans-serif`;
+    if (lines.length===1) {
+      ctx.fillText(lines[0],n.x,n.y);
+    } else {
+      ctx.fillText(lines[0],n.x,n.y-6);
+      ctx.font='9px system-ui,sans-serif';
+      ctx.fillStyle = active ? '#d4a84b' : unlockable ? '#f0943a' : '#3a3a58';
+      ctx.fillText(lines[1],n.x,n.y+6);
+    }
+    // Checkmark
+    if (active && !n.always) {
+      ctx.fillStyle='#4cc98a'; ctx.font='bold 11px system-ui';
+      ctx.fillText('✓',n.x+r-2,n.y-r+2);
+    }
+  });
+}
+
+function getTalentAtXY(x,y) {
+  return TALENT_NODES.find(n=>Math.hypot(n.x-x,n.y-y)<=20)||null;
+}
+
+function updateTalentSidebar(id) {
+  const panel = document.getElementById('talent-info-panel');
+  const n = id ? TN[id] : null;
+  if (!n) { panel.innerHTML='<div style="color:var(--text-3);font-size:12px">Наведите на узел для информации</div>'; return; }
+  const active = talentActive[n.id];
+  const unlockable = canUnlock(n.id);
+  const revokable = canRevoke(n.id);
+  panel.innerHTML = `
+    <div style="font-size:14px;font-weight:700;color:${active?'var(--accent-purple)':'var(--text-1)'};margin-bottom:6px">${n.label.replace('\n',' ')}</div>
+    <div style="font-size:11px;color:var(--text-2);margin-bottom:8px">${n.desc}</div>
+    <div style="font-size:11px;color:var(--accent-blue);margin-bottom:10px">${n.mods.map(m=>{
+      const names={str_flat:'STR',dex_flat:'DEX',int_flat:'INT',vit_flat:'VIT',spt_flat:'SPT',hp_flat:'Max HP',mana_flat:'Max Mana',armor:'Броня',dmg_flat:'Урон (ADD)',aps:'Скорость атаки',crit:'Шанс крита',spell_dmg:'Spell Dmg',hp_regen:'HP Regen/сек'};
+      const nm=names[m.stat]||m.stat;
+      const pct=['aps','crit','spell_dmg','fire_res','cold_res'].includes(m.stat);
+      const v=pct?(Math.round(m.val*100)+'%'):m.val;
+      return `<div style="margin-bottom:2px">• ${m.val>=0?'+':''}${v} ${nm}</div>`;
+    }).join('')}</div>
+    ${n.always?'<div style="font-size:10px;color:var(--text-3)">Корневой узел. Всегда активен.</div>':
+    active ? `<button onclick="toggleTalent('${n.id}')" style="padding:6px 14px;background:${revokable?'var(--bg-4)':'var(--bg-3)'};border:1px solid ${revokable?'var(--accent-red)':'var(--border)'};border-radius:6px;color:${revokable?'var(--accent-red)':'var(--text-3)'};font-size:11px;cursor:${revokable?'pointer':'not-allowed'}">${revokable?'✕ Снять талант':'Нельзя снять (зависимость)'}</button>`
+    : `<button onclick="toggleTalent('${n.id}')" style="padding:6px 14px;background:${unlockable?'var(--accent-purple)':'var(--bg-3)'};border:1px solid ${unlockable?'var(--accent-purple)':'var(--border)'};border-radius:6px;color:${unlockable?'#fff':'var(--text-3)'};font-size:11px;cursor:${unlockable?'pointer':'not-allowed'}">${unlockable?'+ Открыть (1 очко)':talentPointsFree<=0?'Нет свободных очков':'Заблокирован (нужен предшественник)'}</button>`}`;
+
+  // Active talent list
+  const list = document.getElementById('active-talents-list');
+  list.innerHTML = TALENT_NODES.filter(n=>talentActive[n.id]&&!n.always).map(n=>`
+    <div style="background:var(--bg-3);border:1px solid var(--accent-purple);border-radius:6px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--accent-purple)">${n.label.replace('\n',' ')}</div>
+        <div style="font-size:10px;color:var(--text-2)">${n.mods.map(m=>m.val>=0?'+':''+(m.val)).join(', ')}</div>
+      </div>
+      ${canRevoke(n.id)?`<button onclick="toggleTalent('${n.id}')" style="font-size:10px;background:none;border:1px solid var(--accent-red);border-radius:4px;color:var(--accent-red);padding:2px 6px;cursor:pointer">✕</button>`:''}
+    </div>`).join('');
+}
+
+function initTalentCanvas() {
+  const canvas = document.getElementById('talent-canvas');
+  drawTalentTree();
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const n = getTalentAtXY(e.clientX-r.left, e.clientY-r.top);
+    const newId = n ? n.id : null;
+    if (newId !== hoveredNode) { hoveredNode=newId; drawTalentTree(); if(n) updateTalentSidebar(n.id); }
+    canvas.style.cursor = n ? 'pointer' : 'default';
+  });
+  canvas.addEventListener('click', e => {
+    const r = canvas.getBoundingClientRect();
+    const n = getTalentAtXY(e.clientX-r.left, e.clientY-r.top);
+    if (n) { toggleTalent(n.id); updateTalentSidebar(n.id); }
+  });
+  canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const n = getTalentAtXY(e.clientX-r.left, e.clientY-r.top);
+    if (n && canRevoke(n.id)) { toggleTalent(n.id); updateTalentSidebar(n.id); }
+  });
+  updateTalentSidebar(null);
+}
+
+// ═══════════════════════════════════════════════
+// FORGE
+// ═══════════════════════════════════════════════
+let forgeItemId = null;
+const AUGMENT_MODS = [
+  {stat:'fire_res',val:0.12,label:'+12% Fire Resist'},
+  {stat:'cold_res',val:0.10,label:'+10% Cold Resist'},
+  {stat:'hp_flat',val:25,label:'+25 Max Life'},
+  {stat:'mana_flat',val:18,label:'+18 Max Mana'},
+  {stat:'crit',val:0.05,label:'+5% Crit Chance'},
+  {stat:'aps',val:0.10,label:'+10% Attack Speed'},
+  {stat:'armor',val:30,label:'+30 Armor'},
+  {stat:'dmg_flat',val:15,label:'+15 Physical Damage'},
+];
+
+function openForgeModal() {
+  const body = document.getElementById('forge-modal-body');
+  const equippedIds = Object.values(equipped).filter(Boolean);
+  let html = '';
+  const invItems = ITEMS.filter(i=>i.type!=='consumable');
+  if (invItems.length) {
+    html += '<div class="modal-section-title">Инвентарь</div><div class="modal-item-list">';
+    html += invItems.map(it=>`<div class="modal-item-card" onclick="setForgeItem('${it.id}')">
+      <div class="mic-icon">${it.icon}</div>
+      <div class="mic-info">
+        <div class="mic-name rarity-${it.rarity}">${it.name}</div>
+        <div class="mic-sub">${it.rarity} · ${it.type}</div>
+        <div class="mic-mods">${it.labels.slice(0,2).join(' · ')}</div>
+      </div>
+    </div>`).join('');
+    html += '</div>';
+  }
+  body.innerHTML = html;
+  document.getElementById('forge-modal').classList.add('open');
+}
+
+function setForgeItem(id) {
+  forgeItemId = id;
+  const item = getItem(id);
+  const slot = document.getElementById('forge-slot');
+  slot.classList.add('has-item');
+  document.getElementById('forge-item-display').innerHTML = `
+    <div class="forge-item-name rarity-${item.rarity}">${item.name}</div>
+    <div class="forge-item-type">${item.type} · ${item.rarity}</div>
+    <ul class="forge-affixes" id="forge-affixes">${item.labels.map(l=>`<li>${l}</li>`).join('')}</ul>`;
+  document.getElementById('forge-slot-info').textContent = `Аффиксов: ${item.labels.length}`;
+  document.getElementById('forge-clear-btn').hidden = false;
+  renderForgeOps(item);
+  addForgeLog(`Выбран предмет: ${item.name}`, 'info');
+  closeModal('forge-modal');
+}
+
+function renderForgeOps(item) {
+  const canAug = item.type !== 'consumable';
+  const canAlt = item.rarity==='magic'||item.rarity==='rare';
+  const stone = CURRENCIES.find(c=>c.name==='Stone');
+  const crystal = CURRENCIES.find(c=>c.name==='Crystal');
+  document.getElementById('ops-list').innerHTML = `
+    <div class="op-card${canAug&&stone.amount>=1?'':' disabled'}">
+      <div class="op-header"><span class="op-name">Augment</span><span class="op-cost">🔵 Stone ×1 (${stone.amount})</span></div>
+      <div class="op-desc">Добавить один случайный аффикс</div>
+      ${canAug&&stone.amount>=1?`<button class="op-btn" onclick="applyCraft('augment')">Применить</button>`:''}
+    </div>
+    <div class="op-card${canAlt&&stone.amount>=3?'':' disabled'}">
+      <div class="op-header"><span class="op-name">Alteration</span><span class="op-cost">🔵 Stone ×3 (${stone.amount})</span></div>
+      <div class="op-desc">Перебросить все аффиксы Magic/Rare предмета</div>
+      ${canAlt&&stone.amount>=3?`<button class="op-btn" onclick="applyCraft('alteration')">Применить</button>`:''}
+    </div>
+    <div class="op-card${crystal.amount>=1?'':' disabled'}">
+      <div class="op-header"><span class="op-name">Chaos Orb</span><span class="op-cost">💎 Crystal ×1 (${crystal.amount})</span></div>
+      <div class="op-desc">Перебросить Rare предмет с новыми аффиксами</div>
+      ${crystal.amount>=1?`<button class="op-btn" onclick="applyCraft('chaos')">Применить</button>`:''}
+    </div>`;
+}
+
+function applyCraft(op) {
+  if (!forgeItemId) return;
+  const item = getItem(forgeItemId);
+  const stone = CURRENCIES.find(c=>c.name==='Stone');
+  const crystal = CURRENCIES.find(c=>c.name==='Crystal');
+  const ul = document.getElementById('forge-affixes');
+  if (op==='augment') {
+    if (stone.amount<1) { addForgeLog('Нет Stone!','fail'); return; }
+    stone.amount--; renderResources();
+    const mod = AUGMENT_MODS[Math.floor(Math.random()*AUGMENT_MODS.length)];
+    if (!item.labels.includes(mod.label)) {
+      item.labels.push(mod.label); item.mods.push({stat:mod.stat,val:mod.val});
+    }
+    if (ul) { const li=document.createElement('li'); li.textContent=mod.label; ul.appendChild(li); }
+    addForgeLog(`Augment → добавлен: ${mod.label}`,'success');
+  } else if (op==='alteration') {
+    if (stone.amount<3) { addForgeLog('Нет Stone ×3!','fail'); return; }
+    stone.amount-=3; renderResources();
+    const newMods = [];
+    const newLabels = [];
+    const count = 2+Math.floor(Math.random()*2);
+    const pool = [...AUGMENT_MODS].sort(()=>Math.random()-.5).slice(0,count);
+    pool.forEach(m=>{ newMods.push({stat:m.stat,val:m.val}); newLabels.push(m.label); });
+    item.mods = [...item.mods.filter(m=>['dmg_flat','aps'].includes(m.stat)), ...newMods];
+    item.labels = [...item.labels.filter((_,i)=>i<1), ...newLabels];
+    if (ul) ul.innerHTML = item.labels.map(l=>`<li>${l}</li>`).join('');
+    addForgeLog(`Alteration → ${count} новых аффикса на ${item.name}`,'success');
+  } else if (op==='chaos') {
+    if (crystal.amount<1) { addForgeLog('Нет Crystal!','fail'); return; }
+    crystal.amount--; renderResources();
+    const count = 3+Math.floor(Math.random()*2);
+    const pool = [...AUGMENT_MODS].sort(()=>Math.random()-.5).slice(0,count);
+    item.mods = pool.map(m=>({stat:m.stat,val:m.val}));
+    item.labels = pool.map(m=>m.label);
+    if (ul) ul.innerHTML = item.labels.map(l=>`<li>${l}</li>`).join('');
+    addForgeLog(`Chaos Orb → полный переброс ${item.name}`,'success');
+    item.rarity='rare';
+  }
+  updateUI();
+}
+
+function clearForgeSlot() {
+  forgeItemId=null;
+  document.getElementById('forge-slot').classList.remove('has-item');
+  document.getElementById('forge-item-display').innerHTML=`<div style="font-size:28px;opacity:.3;margin-bottom:8px;text-align:center">🗡</div><div style="font-size:11px;color:var(--text-3);text-align:center">Выберите предмет</div>`;
+  document.getElementById('forge-slot-info').textContent='';
+  document.getElementById('forge-clear-btn').hidden=true;
+  document.getElementById('ops-list').innerHTML='<div style="font-size:11px;color:var(--text-3)">Сначала выберите предмет.</div>';
+  addForgeLog('Предмет убран из кузницы.','info');
+}
+
+function addForgeLog(msg, type='info') {
+  const log = document.getElementById('forge-log');
+  const d = document.createElement('div');
+  d.className='log-line '+type;
+  const t = new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  d.textContent=`[${t}] ${msg}`;
+  log.appendChild(d);
+  log.scrollTop=log.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════
+// WIKI / RESOURCES
+// ═══════════════════════════════════════════════
+function renderResources() {
+  document.getElementById('currency-grid').innerHTML=CURRENCIES.map(c=>`
+    <div class="resource-card"><div class="res-card-icon">${c.icon}</div>
+    <div class="res-card-info"><div class="res-card-name">${c.name}</div><div class="res-card-tier">${c.tier}</div>
+    <div class="res-card-amt">${c.amount.toLocaleString()}</div></div></div>`).join('');
+  document.getElementById('materials-grid').innerHTML=MATERIALS.map(m=>`
+    <div class="resource-card"><div class="res-card-icon">${m.icon}</div>
+    <div class="res-card-info"><div class="res-card-name">${m.name}</div><div class="res-card-tier">${m.tier}</div>
+    <div class="res-card-amt">${m.amount}</div></div></div>`).join('');
+}
+function renderWiki(filter) {
+  const rows = WIKI_MATS.filter(m=>!filter||m.name.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('wiki-tbody').innerHTML=rows.map(m=>`<tr><td><span style="margin-right:5px">${m.icon}</span><strong>${m.name}</strong></td><td style="color:var(--text-2)">${m.type}</td><td><span style="background:var(--bg-4);padding:1px 6px;border-radius:4px;font-size:10px;color:var(--text-2)">${m.tier}</span></td><td style="color:var(--text-2)">${m.source}</td><td style="color:var(--accent-blue)">${m.use}</td></tr>`).join('');
+}
+function filterWiki(v){ renderWiki(v); }
+function renderRecipes() {
+  document.getElementById('recipe-grid').innerHTML=RECIPES.map(r=>`
+    <div class="recipe-row">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${r.inputs.map(i=>`<span class="recipe-tag">${i}</span>`).join('<span style="color:var(--text-3)">+</span>')}</div>
+      <div style="font-size:16px;color:var(--text-3)">→</div>
+      <div class="recipe-output">${r.output}</div>
+      <div style="flex:1"></div>
+      <div style="font-size:10px;color:var(--text-3)">${r.note}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.top-nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.getElementById('btn-'+name).classList.add('active');
+  if (name==='talents') { drawTalentTree(); updateTalentSidebar(null); }
+}
+function toggleCollapse(header) {
+  const body=header.nextElementSibling;
+  const arrow=header.querySelector('.ca');
+  if (arrow.classList.contains('open')) { body.style.display='none'; arrow.classList.remove('open'); }
+  else { body.style.display=''; arrow.classList.add('open'); }
+}
+function toggleBlock(title) {
+  const c=title.nextElementSibling;
+  const ti=title.querySelector('.ti');
+  if (c.style.display==='none') { c.style.display=''; title.classList.remove('collapsed'); }
+  else { c.style.display='none'; title.classList.add('collapsed'); }
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); }));
+
+// TOOLTIPS
+function setupTooltips() {
+  const tt = document.getElementById('tooltip');
+  document.querySelectorAll('[data-tt]').forEach(el => {
+    el.removeEventListener('mouseenter', el._ttEnter);
+    el.removeEventListener('mousemove', el._ttMove);
+    el.removeEventListener('mouseleave', el._ttLeave);
+    el._ttEnter = e => {
+      let data; try { data=JSON.parse(el.dataset.tt); } catch { return; }
+      if (!data||!data.name) return;
+      document.getElementById('tt-name').textContent=data.name;
+      document.getElementById('tt-name').className='tt-name rarity-'+(data.rarity||'normal');
+      document.getElementById('tt-type').textContent=data.type||'';
+      document.getElementById('tt-mods').innerHTML=(data.mods||[]).map(m=>`<div class="tt-mod">• ${m}</div>`).join('');
+      const d=document.getElementById('tt-desc');
+      d.textContent=data.desc||''; d.style.display=data.desc?'':'none';
+      tt.style.display='block'; posTooltip(e);
+    };
+    el._ttMove=e=>posTooltip(e);
+    el._ttLeave=()=>{ tt.style.display='none'; };
+    el.addEventListener('mouseenter',el._ttEnter);
+    el.addEventListener('mousemove',el._ttMove);
+    el.addEventListener('mouseleave',el._ttLeave);
+  });
+}
+function posTooltip(e) {
+  const tt=document.getElementById('tooltip');
+  let x=e.clientX+14, y=e.clientY+14;
+  if(x+tt.offsetWidth>window.innerWidth) x=e.clientX-tt.offsetWidth-14;
+  if(y+tt.offsetHeight>window.innerHeight) y=e.clientY-tt.offsetHeight-14;
+  tt.style.left=x+'px'; tt.style.top=y+'px';
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.onload = () => {
+  // Equip some items by default
+  equipped.weapon = 'unique_sword';
+  equipped.head = 'helmet1';
+  equipped.body = 'body1';
+  Object.keys(equipped).forEach(s=>renderEquipSlot(s));
+  renderInventory('all');
+  renderResources();
+  renderWiki('');
+  renderRecipes();
+  initTalentCanvas();
+  setupTooltips();
+  updateUI();
+};
+</script>
+</body>
+</html>
